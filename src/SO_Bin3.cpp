@@ -18,7 +18,7 @@ List SO_BIN3(arma::mat X, const int k, arma::mat F_init, arma::mat G_init,
   double prev_cost, temp_cost;
   int count = 1, i_e = 0, counter;
   double tol = 1;
-  arma::mat C, D, FG, F_new, R, FG_temp, U, V, nume, deno, G, info;
+  arma::mat C, D, FG, F_new, R, FG_temp, U, V, nume, deno, G, info, V_U, V_F;
   arma::mat I = eye(k, k);
   arma::mat I_2 = eye(2*k, 2*k);
   arma::mat one = ones<mat>(size(X));
@@ -60,8 +60,10 @@ List SO_BIN3(arma::mat X, const int k, arma::mat F_init, arma::mat G_init,
     // Find orthogonal Q via Crank-Nicolson, then use Q to project onto original F_1
     // to create corrected columns
     counter = 0;
+    V_U = V.t() * U;
+    V_F = V.t() * F;
     while (tol < 0 || counter == 0) {
-      F_new = F - tau * U * inv(I_2 + tau/2 * V.t() * U) * V.t() * F;
+      F_new = F - tau * U * inv(I_2 + tau/2 * V_U) * V_F;
       FG_temp = F_new * G.t();
       temp_cost = mean(mean(log(one + exp(FG_temp)) - X % FG_temp));
       tol = prev_cost - temp_cost;
